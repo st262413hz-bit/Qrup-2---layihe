@@ -1,0 +1,14 @@
+import pandas as pd, numpy as np, matplotlib.pyplot as plt  # Üzv 1: Hüseyn (1. İdxal, 2. Təmizləmə)
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_absolute_error as MAE, r2_score
+from sklearn.model_selection import train_test_split
+ham = pd.read_csv("qrup2_sifarisler.csv")  # orijinal fayl, dəyişdirilmir
+for x in (ham.shape, ham.dtypes, ham.isna().sum(), ham.duplicated().sum(), ham["status"].unique(), ham[(ham["qiymet"] <= 0) | (ham["catdirilma_gun"] < 0)]): print(x, end="\n\n")
+print(ham.describe().round(2))
+d = ham.copy()  # orijinal 'ham' toxunulmaz qalır
+d["status"] = d["status"].str.strip().str.capitalize()  # 'çatdırıldı', 'Çatdırıldı ' -> 'Çatdırıldı'
+d = d.drop_duplicates().dropna(subset=["catdirilma_gun"])
+d = d[(d["catdirilma_gun"] >= 0) & (d["qiymet"] > 0)].reset_index(drop=True)
+d.to_csv("qrup2_temiz.csv", index=False, encoding="utf-8-sig")  # təmiz nəticə ayrıca fayla
+sil = ", ".join(f"{v} {k}" for k, v in {"təkrar": ham.duplicated().sum(), "boş müddət": ham["catdirilma_gun"].isna().sum(), "mənfi müddət": (ham["catdirilma_gun"] < 0).sum(), "sıfır qiymət": (ham["qiymet"] <= 0).sum()}.items())
+print(len(ham), "->", len(d), "| silinənlər:", sil, "|", d["status"].unique())
